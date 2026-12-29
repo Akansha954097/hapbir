@@ -1,0 +1,247 @@
+{% extends 'celebration/base.html' %}
+
+{% block title %}Our Best Moments & Memories 📸❤️{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+    <!-- Header Controls -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <a href="{% url 'love_note' %}" class="btn btn-outline-secondary rounded-pill">
+            <i class="fa-solid fa-arrow-left me-1"></i> Love Letter
+        </a>
+        <div class="d-flex gap-2">
+            <a href="{% url 'celebration' %}" class="btn btn-romantic-pill">
+                <i class="fa-solid fa-cake-candles me-1"></i> Birthday Celebration 🎂
+            </a>
+        </div>
+    </div>
+
+    <!-- Page Title -->
+    <div class="text-center mb-4">
+        <div class="badge-special mb-2">
+            <span>✨ Scrapbook of Love ✨</span>
+        </div>
+        <h1 class="display-5 romantic-title">Best Moments with <span class="highlight-name">{{ bf_name }}</span> 📸</h1>
+        <p class="text-muted lead">
+            Hamari sabse pyari yaadein, haseen pal, aur unforgettable moments.
+        </p>
+    </div>
+
+    {% if is_akuu %}
+    <!-- Direct Inline Photo Upload Section (Visible Only for Akuu) -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-8 col-md-10">
+            <div class="glass-card p-4 p-md-5 shadow-lg border-2 border-danger-subtle">
+                <div class="text-center mb-4">
+                    <div class="upload-icon-circle mx-auto mb-2">
+                        <i class="fa-solid fa-cloud-arrow-up fa-2x text-danger"></i>
+                    </div>
+                    <h3 class="romantic-title-sm mb-1">Add A New Photo / Best Moment (Akuu)</h3>
+                    <p class="text-muted small mb-0">
+                        Apne device se photo select kijiye aur niche "Save to Scrapbook" par click kijiye!
+                    </p>
+                </div>
+
+                <form method="POST" action="{% url 'memories' %}" enctype="multipart/form-data" id="memoryUploadForm">
+                    {% csrf_token %}
+
+                    <!-- Live Image Preview Box -->
+                    <div class="mb-3 text-center">
+                        <label for="memoryImageInput" class="form-label romantic-label d-block text-start">
+                            <i class="fa-solid fa-image text-danger me-1"></i> Select Photo <span class="text-danger">*</span>
+                        </label>
+                        
+                        <div class="photo-drop-zone p-3 rounded-4 mb-2 text-center" id="dropZone" onclick="document.getElementById('memoryImageInput').click();">
+                            <div id="previewPlaceholder">
+                                <i class="fa-regular fa-image fa-3x text-muted mb-2"></i>
+                                <div class="fw-bold text-dark">Click here to choose photo from your device 📸</div>
+                                <div class="small text-muted">Supports JPG, PNG, WEBP</div>
+                            </div>
+                            <img id="imagePreview" src="#" alt="Selected Photo" class="d-none img-fluid rounded-3 shadow" style="max-height: 250px; object-fit: contain;">
+                        </div>
+
+                        <!-- Real File Input -->
+                        <div class="input-group">
+                            {{ form.image }}
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <label class="form-label romantic-label">
+                                <i class="fa-solid fa-heart text-danger me-1"></i> Moment Title
+                            </label>
+                            {{ form.title }}
+                            <div class="small text-muted mt-1">Default: <em>Best Moment with {{ bf_name }}</em></div>
+                        </div>
+
+                        <div class="col-md-5">
+                            <label class="form-label romantic-label">
+                                <i class="fa-solid fa-calendar-day text-primary me-1"></i> Date of Moment
+                            </label>
+                            {{ form.date_taken }}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label romantic-label">
+                                <i class="fa-solid fa-pen-nib text-danger me-1"></i> Caption / Sweet Memory
+                            </label>
+                            {{ form.caption }}
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-romantic-primary btn-lg px-5 shadow">
+                            <i class="fa-solid fa-plus-circle me-2"></i> Save This Moment To Scrapbook 💕
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Warm Banner for Tarun (View Only) -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-8 text-center">
+            <div class="glass-card p-3 p-md-4 shadow-sm border border-danger-subtle">
+                <span class="fs-4 me-2">💌</span>
+                <strong class="text-danger">Curated With Infinite Love:</strong>
+                <span class="text-muted">Taksha Forever❤️</span>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Memories Gallery Section -->
+    <div class="gallery-header text-center mb-4">
+        <h2 class="romantic-title">Our Captured Moments</h2>
+        <div class="letter-divider">
+            <span>❧</span> <i class="fa-solid fa-heart text-danger"></i> <span>❧</span>
+        </div>
+    </div>
+
+    {% if memories %}
+    <div class="row g-4 memories-grid">
+        {% for memory in memories %}
+        <div class="col-lg-4 col-md-6 col-sm-12">
+            <div class="polaroid-card shadow h-100">
+                <!-- Best Moment Badge -->
+                <div class="best-moment-tag">
+                    <i class="fa-solid fa-sparkles text-warning me-1"></i> Best Moment with {{ bf_name }}
+                </div>
+
+                <div class="polaroid-img-wrapper" onclick="openPhotoModal('{{ memory.image.url }}', '{{ memory.title|default:'Best Moment with '|add:bf_name|escapejs }}', '{{ memory.caption|escapejs }}')">
+                    <img src="{{ memory.image.url }}" alt="{{ memory.title|default:'Memory' }}" class="polaroid-img">
+                    <div class="polaroid-overlay">
+                        <i class="fa-solid fa-expand fa-2x text-white"></i>
+                    </div>
+                </div>
+
+                <div class="polaroid-caption-wrapper">
+                    <h5 class="polaroid-title mb-1">{{ memory.title|default:"Best Moment with "|add:bf_name }}</h5>
+                    <p class="polaroid-caption text-muted mb-2">{{ memory.caption }}</p>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                        <span class="polaroid-date badge bg-light text-dark border">
+                            <i class="fa-regular fa-calendar text-danger me-1"></i>
+                            {% if memory.date_taken %}
+                                {{ memory.date_taken|date:"d M, Y" }}
+                            {% else %}
+                                {{ memory.created_at|date:"d M, Y" }}
+                            {% endif %}
+                        </span>
+
+                        <!-- Delete Button Form (Only for Akuu) -->
+                        {% if is_akuu %}
+                        <form method="POST" action="{% url 'delete_memory' memory.id %}" onsubmit="return confirm('Kya aap is memory ko hatana chahte hain?');" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Delete memory">
+                                <i class="fa-regular fa-trash-can"></i> Remove
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State / Helpful Guidance -->
+    <div class="text-center py-4">
+        <div class="empty-state-card glass-card p-4 p-md-5 mx-auto shadow-sm" style="max-width: 600px;">
+            <div class="empty-icon mb-3">
+                <i class="fa-solid fa-photo-film fa-4x text-danger opacity-75"></i>
+            </div>
+            <h3 class="romantic-title-sm">Abhi koi photo add nahi hui hai!</h3>
+            <p class="text-muted mb-3">
+                Aap aur <strong>{{ bf_name }}</strong> ki sabse pyari photos upar wale form me choose karke <strong>"Save This Moment"</strong> button par click kijiye!
+            </p>
+            <div class="p-3 bg-light rounded-3 text-start small border">
+                <strong><i class="fa-solid fa-lightbulb text-warning me-1"></i> Idea:</strong>
+                <ul class="mb-0 mt-1 ps-3 text-muted">
+                    <li>Aap dono ki pehli mulaqaat ki photo</li>
+                    <li>Unki sabse pyari smiling selfie</li>
+                    <li>Kisi special date ya trip ki photo</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Photo Lightbox Modal -->
+    <div class="modal fade" id="lightboxModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content glass-card border-0">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title romantic-title-sm" id="lightboxTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center p-3">
+                    <img id="lightboxImage" src="" alt="Full view" class="img-fluid rounded-3 shadow mb-3" style="max-height: 70vh; object-fit: contain;">
+                    <p id="lightboxCaption" class="lead text-muted fst-italic px-3"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom celebration navigation -->
+    <div class="text-center mt-5 mb-4">
+        <a href="{% url 'celebration' %}" class="btn btn-romantic-pill">
+            <i class="fa-solid fa-cake-candles me-1"></i> Go Back On Birthday Cake & Celebration🎂
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Live Image Preview when user selects a file
+    const fileInput = document.getElementById('memoryImageInput') || document.querySelector('input[type="file"]');
+    const imagePreview = document.getElementById('imagePreview');
+    const placeholder = document.getElementById('previewPlaceholder');
+
+    if (fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    imagePreview.src = event.target.result;
+                    imagePreview.classList.remove('d-none');
+                    if (placeholder) placeholder.classList.add('d-none');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    function openPhotoModal(imgUrl, title, caption) {
+        document.getElementById('lightboxImage').src = imgUrl;
+        document.getElementById('lightboxTitle').innerText = title || 'Best Moment with {{ bf_name }} ❤️';
+        document.getElementById('lightboxCaption').innerText = caption || '';
+        const modal = new bootstrap.Modal(document.getElementById('lightboxModal'));
+        modal.show();
+    }
+</script>
+{% endblock %}

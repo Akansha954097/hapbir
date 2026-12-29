@@ -1,0 +1,147 @@
+{% extends 'celebration/base.html' %}
+
+{% block title %}Happy Birthday {{ bf_name }}! 🎂🎉{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+    <!-- Hero Greeting Section -->
+    <div class="text-center celebration-hero mb-4">
+        <div class="badge-special mb-2">
+            <span>✨ Today is All About You ✨</span>
+        </div>
+        <h1 class="display-3 celebration-title">
+            Happy Birthday, <span class="highlight-name">{{ bf_name }}</span>! 🎉
+        </h1>
+        <p class="celebration-subtitle lead">
+            Wishing the happiest, most magical birthday to the person who makes every single day brighter and fuller of love.
+        </p>
+    </div>
+
+    <!-- Interactive Birthday Cake Section -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-6 col-md-8 text-center">
+            <div class="cake-container glass-card p-4 shadow-lg">
+                <h4 class="cake-instruction mb-3" id="cakeHint">
+                    <i class="fa-solid fa-wand-magic-sparkles text-warning me-2"></i>
+                    Click the candle flame to blow it out & make a wish! 🕯️
+                </h4>
+
+                <!-- CSS Birthday Cake -->
+                <div class="cake-wrapper" id="cakeWrapper" onclick="blowCandle()">
+                    <div class="candle">
+                        <div class="flame" id="candleFlame"></div>
+                        <div class="smoke" id="candleSmoke"></div>
+                        <div class="wick"></div>
+                    </div>
+                    <div class="cake-tier tier-top">
+                        <div class="frosting"></div>
+                        <div class="sprinkle s1"></div>
+                        <div class="sprinkle s2"></div>
+                        <div class="sprinkle s3"></div>
+                    </div>
+                    <div class="cake-tier tier-middle">
+                        <div class="frosting"></div>
+                        <div class="cherry c1">🍒</div>
+                        <div class="cherry c2">🍒</div>
+                        <div class="cherry c3">🍒</div>
+                    </div>
+                    <div class="cake-tier tier-bottom">
+                        <div class="frosting"></div>
+                    </div>
+                    <div class="cake-plate"></div>
+                </div>
+
+                <div id="wishMessage" class="wish-message mt-3 d-none">
+                    <div class="alert alert-success border-0 shadow-sm py-2">
+                        🎉 <strong>Wish made!</strong> May all your biggest dreams and wildest happiness come true this year! ❤️
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="triggerConfettiCannon()">
+                        <i class="fa-solid fa-bullhorn me-1"></i> Blast More Confetti! 🎊
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Milestones & Sweet Stats -->
+    <div class="row g-3 justify-content-center mb-5">
+        <div class="col-md-4 col-sm-6">
+            <div class="glass-card stat-card text-center p-3 h-100">
+                <div class="stat-icon">🎂</div>
+                <div class="stat-number">{{ age }}</div>
+                <div class="stat-label">Years of Pure Magic</div>
+            </div>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <div class="glass-card stat-card text-center p-3 h-100">
+                <div class="stat-icon">🌍</div>
+                <div class="stat-number">{{ days_on_earth }}+</div>
+                <div class="stat-label">Days Blessing This World</div>
+            </div>
+        </div>
+        <div class="col-md-4 col-sm-6">
+            <div class="glass-card stat-card text-center p-3 h-100">
+                <div class="stat-icon">💖</div>
+                <div class="stat-number">Infinite</div>
+                <div class="stat-label">Love In My Heart For You</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Journey Next Action Cards -->
+    <div class="row g-4 justify-content-center">
+        <div class="col-md-5">
+            <div class="glass-card action-card p-4 text-center h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="action-icon text-danger mb-3">
+                        <i class="fa-solid fa-envelope-open-text fa-3x"></i>
+                    </div>
+                    <h3 class="action-heading">A Special Love Letter</h3>
+                    <p class="text-muted">
+                        I put my deepest feelings, sweet thoughts, and reasons why you mean everything to me into a handwritten letter.
+                    </p>
+                </div>
+                <div class="mt-3">
+                    <a href="{% url 'love_note' %}" class="btn btn-romantic-primary w-100 py-2 shadow">
+                        <span>Open Your Love Letter</span> <i class="fa-solid fa-heart ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="glass-card action-card p-4 text-center h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="action-icon text-primary mb-3">
+                        <i class="fa-solid fa-images fa-3x"></i>
+                    </div>
+                    <h3 class="action-heading">Our Precious Memories</h3>
+                    <p class="text-muted">
+                        Our cutest photos, goofy moments, and unforgettable milestones captured in a nostalgic polaroid scrapbook.
+                    </p>
+                </div>
+                <div class="mt-3">
+                    <a href="{% url 'memories' %}" class="btn btn-romantic-secondary w-100 py-2 shadow">
+                        <span>View Our Memories</span> <i class="fa-solid fa-camera-retro ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Automatic celebration confetti blast on page load!
+        if (typeof confetti === 'function') {
+            triggerConfettiCannon();
+            setTimeout(triggerConfettiCannon, 1200);
+        }
+    });
+</script>
+{% endblock %}

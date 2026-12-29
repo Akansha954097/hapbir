@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.vercel/
+.env
+staticfiles/
+.DS_Store

@@ -1,0 +1,123 @@
+{% extends 'celebration/base.html' %}
+
+{% block title %}A Letter For My Favorite Human ❤️{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+    <!-- Top Nav and Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <a href="{% url 'celebration' %}" class="btn btn-outline-secondary rounded-pill">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Celebration
+        </a>
+        <div class="d-flex gap-2 align-items-center">
+            {% if is_akuu %}
+            <button class="btn btn-sm btn-outline-danger rounded-pill" type="button" data-bs-toggle="collapse" data-bs-target="#editNoteSection" aria-expanded="false">
+                <i class="fa-solid fa-pen-fancy me-1"></i> Edit This Letter (Akuu)
+            </button>
+            {% else %}
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-2">
+                <i class="fa-solid fa-heart me-1"></i> Written with all love by Akuu
+            </span>
+            {% endif %}
+            <a href="{% url 'memories' %}" class="btn btn-romantic-pill">
+                <span>Go to Memories 📸</span> <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Collapsible Edit Letter Form (Only for Akuu) -->
+    {% if is_akuu %}
+    <div class="collapse mb-4 {% if edit_mode %}show{% endif %}" id="editNoteSection">
+        <div class="glass-card p-4 shadow-sm border">
+            <h4 class="romantic-title-sm mb-3">
+                <i class="fa-solid fa-feather-pointed text-danger me-2"></i> Edit Your Personal Love Letter
+            </h4>
+            <p class="text-muted small">
+                Yahan se aap apne dil ki baat, romantic message, aur reasons customize kar sakti hain!
+            </p>
+            <form method="POST" action="{% url 'love_note' %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Letter Title</label>
+                    {{ form.title }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Your Message</label>
+                    {{ form.message }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Special Reasons Why You Love Him (One per line)</label>
+                    {{ form.special_reasons }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Signature / Closing</label>
+                    {{ form.signature }}
+                </div>
+                <div class="text-end">
+                    <button type="button" class="btn btn-secondary me-2" data-bs-toggle="collapse" data-bs-target="#editNoteSection">Cancel</button>
+                    <button type="submit" class="btn btn-romantic-primary">Save Love Letter ❤️</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Romantic Letter Display -->
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-md-10">
+            <div class="letter-card shadow-lg p-4 p-md-5 position-relative">
+                <!-- Wax seal stamp decoration -->
+                <div class="wax-seal">
+                    <span>❤️</span>
+                </div>
+
+                <!-- Letter Header -->
+                <div class="text-center letter-header mb-4">
+                    <span class="letter-date text-muted">A Special Note For Your Birthday</span>
+                    <h2 class="letter-title mt-2">{{ note.title }}</h2>
+                    <div class="letter-divider">
+                        <span>❧</span> <i class="fa-solid fa-heart text-danger"></i> <span>❧</span>
+                    </div>
+                </div>
+
+                <!-- Letter Body -->
+                <div class="letter-body">
+                    <p class="letter-text" style="white-space: pre-line;">{{ note.message }}</p>
+                </div>
+
+                <!-- Special Reasons Section -->
+                {% if reasons %}
+                <div class="reasons-box mt-5 p-4 rounded-4">
+                    <h4 class="reasons-heading text-center mb-3">
+                        <i class="fa-solid fa-sparkles text-warning me-2"></i> Little Reasons Why I Adore You
+                    </h4>
+                    <div class="row g-2">
+                        {% for reason in reasons %}
+                        <div class="col-md-6">
+                            <div class="reason-pill p-2 d-flex align-items-center">
+                                <span class="reason-heart me-2">💖</span>
+                                <span class="reason-content">{{ reason }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Letter Signature -->
+                <div class="letter-footer text-end mt-5">
+                    <div class="letter-signature-text">{{ note.signature }}</div>
+                    <div class="small text-muted mt-1">Written with infinite love & care ✨</div>
+                </div>
+            </div>
+
+            <!-- Bottom Call To Action -->
+            <div class="text-center mt-5 mb-4">
+                <a href="{% url 'memories' %}" class="btn btn-romantic-primary btn-lg shadow-lg px-4 py-3">
+                    <span>See All Our Beautiful Memories</span> <i class="fa-solid fa-images ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
