@@ -38,7 +38,7 @@
                     </div>
                     <h3 class="romantic-title-sm mb-1">Add A New Photo / Best Moment (Akuu)</h3>
                     <p class="text-muted small mb-0">
-                        Apne device se photo select kijiye aur niche "Save to Scrapbook" par click kijiye!
+                       Save to Scrapbook!
                     </p>
                 </div>
 
@@ -77,7 +77,7 @@
 
                         <div class="col-md-5">
                             <label class="form-label romantic-label">
-                                <i class="fa-solid fa-calendar-day text-primary me-1"></i> Date of Moment
+                                <i class="fa-solid fa-calendar-day text-primary me-1"></i> 
                             </label>
                             {{ form.date_taken }}
                         </div>
@@ -127,10 +127,10 @@
             <div class="polaroid-card shadow h-100">
                 <!-- Best Moment Badge -->
                 <div class="best-moment-tag">
-                    <i class="fa-solid fa-sparkles text-warning me-1"></i> Best Moment with {{ bf_name }}
+                    <i class="fa-solid fa-sparkles text-warning me-1"></i> Best Moment with Pathak Ji
                 </div>
 
-                <div class="polaroid-img-wrapper" onclick="openPhotoModal('{{ memory.image.url }}', '{{ memory.title|default:'Best Moment with '|add:bf_name|escapejs }}', '{{ memory.caption|escapejs }}')">
+                <div class="polaroid-img-wrapper" onclick="openPhotoModal('{{ memory.image.url }}', '{{ memory.title|default:'Best Moment with Pathak Ji'|escapejs }}', '{{ memory.caption|escapejs }}')">
                     <img src="{{ memory.image.url }}" alt="{{ memory.title|default:'Memory' }}" class="polaroid-img">
                     <div class="polaroid-overlay">
                         <i class="fa-solid fa-expand fa-2x text-white"></i>
@@ -138,29 +138,20 @@
                 </div>
 
                 <div class="polaroid-caption-wrapper">
-                    <h5 class="polaroid-title mb-1">{{ memory.title|default:"Best Moment with "|add:bf_name }}</h5>
+                    <h5 class="polaroid-title mb-1">{{ memory.title|default:"Best Moment with Pathak Ji" }}</h5>
                     <p class="polaroid-caption text-muted mb-2">{{ memory.caption }}</p>
 
-                    <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
-                        <span class="polaroid-date badge bg-light text-dark border">
-                            <i class="fa-regular fa-calendar text-danger me-1"></i>
-                            {% if memory.date_taken %}
-                                {{ memory.date_taken|date:"d M, Y" }}
-                            {% else %}
-                                {{ memory.created_at|date:"d M, Y" }}
-                            {% endif %}
-                        </span>
-
+                    {% if is_akuu %}
+                    <div class="d-flex justify-content-end align-items-center mt-3 pt-2 border-top">
                         <!-- Delete Button Form (Only for Akuu) -->
-                        {% if is_akuu %}
                         <form method="POST" action="{% url 'delete_memory' memory.id %}" onsubmit="return confirm('Kya aap is memory ko hatana chahte hain?');" class="d-inline">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Delete memory">
                                 <i class="fa-regular fa-trash-can"></i> Remove
                             </button>
                         </form>
-                        {% endif %}
                     </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
